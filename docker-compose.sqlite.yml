@@ -1,0 +1,32 @@
+# SQLite 部署配置 - 最简单的部署方式
+# 适用于开发、测试或小型应用
+
+version: '3.8'
+
+services:
+  html2web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      # SQLite 数据库配置（轻量级，无需额外服务）
+      - DATABASE_URL=file:./data/html2web.db
+      - JWT_SECRET=html2web-sqlite-secret-key-2024-please-change-in-production
+      - NODE_ENV=production
+    volumes:
+      # 持久化 SQLite 数据库文件
+      - sqlite_data:/app/data
+      # 持久化上传文件
+      - ./uploads:/app/uploads
+    restart: unless-stopped
+    networks:
+      - html2web-network
+
+volumes:
+  sqlite_data:
+
+networks:
+  html2web-network:
+    driver: bridge
